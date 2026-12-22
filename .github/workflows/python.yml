@@ -27,10 +27,6 @@ jobs:
             {
               cibuildwheel --print-build-identifiers --platform linux \
               | jq -nRc '{"only": inputs, "os": "ubuntu-latest"}' \
-              && cibuildwheel --print-build-identifiers --platform macos --archs x86_64 \
-              | jq -nRc '{"only": inputs, "os": "macos-15-intel"}' \
-              && cibuildwheel --print-build-identifiers --platform macos --archs arm64 \
-              | jq -nRc '{"only": inputs, "os": "macos-latest"}' \
               && cibuildwheel --print-build-identifiers --platform windows \
               | jq -nRc '{"only": inputs, "os": "windows-latest"}'
             } | jq -sc
@@ -106,10 +102,6 @@ jobs:
         platform:
           - os: ubuntu-latest
             artifact: python-package-cp39-manylinux_x86_64
-          - os: macos-latest
-            artifact: python-package-cp39-macosx_arm64
-          - os: macos-15-intel
-            artifact: python-package-cp39-macosx_x86_64
           - os: windows-latest
             artifact: python-package-cp39-win_amd64
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
