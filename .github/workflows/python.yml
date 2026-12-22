@@ -105,6 +105,11 @@ jobs:
           - os: windows-latest
             artifact: python-package-cp39-win_amd64
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+        exclude:
+          - platform:
+              os: ubuntu-latest
+              artifact: python-package-cp39-manylinux_x86_64
+            python-version: "3.9"
     runs-on: ${{ matrix.platform.os }}
     steps:
       - uses: actions/checkout@v7
