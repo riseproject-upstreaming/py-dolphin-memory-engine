@@ -27,10 +27,6 @@ jobs:
             {
               cibuildwheel --print-build-identifiers --platform linux \
               | jq -nRc '{"only": inputs, "os": "ubuntu-latest"}' \
-              && cibuildwheel --print-build-identifiers --platform macos --archs x86_64 \
-              | jq -nRc '{"only": inputs, "os": "macos-15-intel"}' \
-              && cibuildwheel --print-build-identifiers --platform macos --archs arm64 \
-              | jq -nRc '{"only": inputs, "os": "macos-latest"}' \
               && cibuildwheel --print-build-identifiers --platform windows \
               | jq -nRc '{"only": inputs, "os": "windows-latest"}'
             } | jq -sc
@@ -38,7 +34,7 @@ jobs:
           echo "include=$MATRIX" >> $GITHUB_OUTPUT          
     env:
       CIBW_BUILD: cp39-*
-      CIBW_ARCHS_LINUX: x86_64
+      CIBW_ARCHS_LINUX: x86_64 riscv64
       CIBW_ARCHS_MACOS: arm64 x86_64
       CIBW_ARCHS_WINDOWS: AMD64
       CIBW_SKIP: pp* *musllinux* cp*t*
@@ -73,7 +69,13 @@ jobs:
         with:
           fetch-depth: 0
           submodules: 'recursive'
-  
+
+      - name: Set up QEMU
+        if: contains(matrix.only, 'riscv64')
+        uses: docker/setup-qemu-action@v4
+        with:
+          platforms: riscv64
+
       - uses: pypa/cibuildwheel@v4.3.5
         with:
           only: ${{ matrix.only }}
@@ -100,13 +102,14 @@ jobs:
         platform:
           - os: ubuntu-latest
             artifact: python-package-cp39-manylinux_x86_64
-          - os: macos-latest
-            artifact: python-package-cp39-macosx_arm64
-          - os: macos-15-intel
-            artifact: python-package-cp39-macosx_x86_64
           - os: windows-latest
             artifact: python-package-cp39-win_amd64
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+        exclude:
+          - platform:
+              os: ubuntu-latest
+              artifact: python-package-cp39-manylinux_x86_64
+            python-version: "3.9"
     runs-on: ${{ matrix.platform.os }}
     steps:
       - uses: actions/checkout@v7
